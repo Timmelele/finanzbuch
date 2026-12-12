@@ -1,5 +1,6 @@
 {
   "name": "Finanzbuch",
+"id": "./?app=finanzbuch2",
   "short_name": "Finanzbuch",
   "start_url": "./",
   "scope": "./",
