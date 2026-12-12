@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finanzbuch</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F2F3EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1216" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanzbuch">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  html, body { margin: 0; height: 100%; background: #F2F3EF; }
+  @media (prefers-color-scheme: dark) { html, body { background: #0F1216; } }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  #hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); font: 13px system-ui, sans-serif;
+    background: rgba(0,0,0,.78); color: #fff; padding: 8px 14px; border-radius: 10px; display: none; }
+  #hint a { color: #B9C6FF; }
+</style>
+</head>
+<body>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbwZecPCkowjMmuPanJqE5lPWwZURdE3D2gyTV2LSNOB5fM5SG_NADPcy1WLZgstaic7/exec"
+  allow="clipboard-write" title="Finanzbuch"></iframe>
+<div id="hint">Lädt nicht? <a href="https://script.google.com/macros/s/AKfycbwZecPCkowjMmuPanJqE5lPWwZURdE3D2gyTV2LSNOB5fM5SG_NADPcy1WLZgstaic7/exec" target="_blank">Einmal direkt öffnen und anmelden</a></div>
+<script>
+  // Falls die App nach 12 s nicht geladen ist (z. B. noch nicht angemeldet), Hinweis zeigen
+  let ok = false;
+  document.getElementById('app').addEventListener('load', () => ok = true);
+  setTimeout(() => { if (!ok) document.getElementById('hint').style.display = 'block'; }, 12000);
+</script>
+</body>
+</html>
