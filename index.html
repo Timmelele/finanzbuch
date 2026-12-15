@@ -44,7 +44,11 @@
 <script>
   // Falls die App nach 12 s nicht geladen ist (z. B. noch nicht angemeldet), Hinweis zeigen
   let ok = false;
-  const fertig = () => document.getElementById('splash').classList.add('weg');
+  const sp = document.getElementById('splash');
+  // Ladebild sofort und ohne Animation entfernen (Animationen laufen nicht, solange der Bildschirm nicht neu gezeichnet wird)
+  const fertig = () => { sp.classList.add('weg'); sp.style.display = 'none'; document.getElementById('hint').style.display = 'none'; };
+  let ladeZeit = 0;
+  const pruefen = () => { if (ok || (ladeZeit && Date.now() - ladeZeit > 1500)) fertig(); };
   // Die App meldet sich selbst, sobald ihr Skript läuft (und sagt dabei ihr Design)
   addEventListener('message', e => {
     const t = e.data && e.data.appTheme; if (!t) return;
@@ -52,7 +56,11 @@
     else if (t === 'auto') { delete document.documentElement.dataset.theme; try { localStorage.removeItem('fb_huelle_theme'); } catch (x) {} }
     ok = true; fertig();
   });
-  document.getElementById('app').addEventListener('load', () => { ok = true; setTimeout(fertig, 4000); });
+  document.getElementById('app').addEventListener('load', () => { ladeZeit = Date.now(); setTimeout(pruefen, 1600); });
+  // Nach einem Neustart aus dem Hintergrund steht die Seite manchmal still, bis sich etwas bewegt: bei jedem Lebenszeichen nachziehen
+  ['visibilitychange', 'pageshow', 'focus', 'resize', 'touchstart', 'orientationchange'].forEach(t => addEventListener(t, pruefen, { passive: true }));
+  document.addEventListener('visibilitychange', pruefen);
+  setInterval(pruefen, 1000);
   setTimeout(fertig, 15000);
   setTimeout(() => { if (!ok) document.getElementById('hint').style.display = 'block'; }, 12000);
 </script>
