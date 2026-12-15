@@ -34,12 +34,22 @@
   #hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); font: 13px system-ui, sans-serif;
     background: rgba(0,0,0,.78); color: #fff; padding: 8px 14px; border-radius: 10px; display: none; }
   #hint a { color: #B9C6FF; }
+  #exit { position: fixed; inset: 0; z-index: 9; display: none; align-items: flex-end; justify-content: center; background: rgba(10,12,15,.45); font: 15px system-ui, sans-serif; }
+  #exit.an { display: flex; }
+  #exit div { background: #fff; color: #14181d; width: min(420px, 100%); border-radius: 20px 20px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+  html[data-theme=dark] #exit div { background: #1B2027; color: #eef0f3; }
+  @media (prefers-color-scheme: dark) { html:not([data-theme=light]) #exit div { background: #1B2027; color: #eef0f3; } }
+  #exit b { display: block; font-size: 17px; margin-bottom: 6px; }
+  #exit p { margin: 0 0 16px; opacity: .7; }
+  #exit button { font: inherit; font-weight: 600; padding: 12px 0; width: calc(50% - 5px); border: 0; border-radius: 12px; background: #2E49D1; color: #fff; }
+  #exit button.zwei { background: rgba(128,128,128,.22); color: inherit; margin-left: 6px; }
 </style>
 </head>
 <body>
 <iframe id="app" src="https://script.google.com/macros/s/AKfycbwZecPCkowjMmuPanJqE5lPWwZURdE3D2gyTV2LSNOB5fM5SG_NADPcy1WLZgstaic7/exec"
   allow="clipboard-write" title="Finanzbuch"></iframe>
 <div id="splash" role="status" aria-label="Finanzbuch lädt"><img class="logo" src="icon-192.png" alt=""><div class="ring"></div></div>
+<div id="exit" role="dialog" aria-label="App verlassen"><div><b>App verlassen?</b><p>Noch einmal zurück verlässt das Finanzbuch.</p><button id="bleib">Bleiben</button><button id="geh" class="zwei">Verlassen</button></div></div>
 <div id="hint">Lädt nicht? <a href="https://script.google.com/macros/s/AKfycbwZecPCkowjMmuPanJqE5lPWwZURdE3D2gyTV2LSNOB5fM5SG_NADPcy1WLZgstaic7/exec" target="_blank">Einmal direkt öffnen und anmelden</a></div>
 <script>
   // Falls die App nach 12 s nicht geladen ist (z. B. noch nicht angemeldet), Hinweis zeigen
@@ -61,6 +71,24 @@
   ['visibilitychange', 'pageshow', 'focus', 'resize', 'touchstart', 'orientationchange'].forEach(t => addEventListener(t, pruefen, { passive: true }));
   document.addEventListener('visibilitychange', pruefen);
   setInterval(pruefen, 1000);
+
+  // Zurück-Wischen: Die Hülle hat einen eigenen Anfangs-Eintrag im Verlauf. Ganz nach vorn zurück = Rückfrage statt die App zu verlassen
+  // (und damit kein Wegwischen auf einen grauen Bildschirm). Wird erst nach dem Laden gesetzt, damit die App-Seite keinen eigenen Eintrag erzeugt.
+  const ex = document.getElementById('exit');
+  addEventListener('load', () => { try { history.replaceState({ fb: 'root' }, ''); history.pushState({ fb: 'app' }, ''); } catch (x) {} });
+  addEventListener('popstate', e => {
+    if (e.state && e.state.fb === 'root') { try { history.pushState({ fb: 'app' }, ''); } catch (x) {} ex.classList.add('an'); }
+  });
+  document.getElementById('bleib').onclick = () => ex.classList.remove('an');
+  document.getElementById('geh').onclick = () => { ex.classList.remove('an'); try { history.go(-2); } catch (x) {} };
+  // Hängt das Laden (App meldet sich nicht), einmal automatisch neu laden – das entspricht dem „kurz wegwischen“, das bei dir hilft
+  const appF = document.getElementById('app'); let nochmal = 0, t0w = 0;
+  setInterval(() => {
+    if (ok || nochmal >= 2 || document.visibilityState !== 'visible') return;
+    if (!t0w) t0w = Date.now();
+    if (Date.now() - t0w > 7000) { nochmal++; t0w = Date.now(); appF.src = appF.src; }
+  }, 1000);
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !ok) t0w = Date.now() - 4000; });
   setTimeout(fertig, 15000);
   setTimeout(() => { if (!ok) document.getElementById('hint').style.display = 'block'; }, 12000);
 </script>
