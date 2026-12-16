@@ -50,6 +50,27 @@
   let ladeZeit = 0;
   const pruefen = () => { if (ok || (ladeZeit && Date.now() - ladeZeit > 1500)) fertig(); };
   // Die App meldet sich selbst, sobald ihr Skript läuft (und sagt dabei ihr Design)
+  // ---- Verlauf im obersten Fenster (v4.98): Die App meldet ihre Seitenwechsel, die Hülle legt die Einträge an (so kann Chrome beim
+  // Zurück-Wischen ein Bild der vorherigen Ansicht zeigen), bei Zurück/Vor sagt sie der App, welche Ansicht gemeint ist.
+  const sagen = (w, m, tiefe) => { try { w.postMessage(m, '*'); if (tiefe < 4) for (let i = 0; i < w.length; i++) sagen(w.frames[i], m, tiefe + 1); } catch (x) {} };
+  const anApp = m => sagen(document.getElementById('app').contentWindow, m, 0);
+  try { history.replaceState({ fbRoot: 1 }, ''); } catch (x) {}
+  addEventListener('popstate', e => {
+    const st = e.state;
+    if (st && st.fb) anApp({ fbRestore: st.s }); else anApp({ fbRoot: 1 });
+  });
+  addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.appHello || d.appTheme) anApp({ fbShell: 1 });
+    if (d.fbNav) {
+      try {
+        if (d.fbNav === 'push') history.pushState({ fb: 1, s: d.s }, '');
+        else if (history.state && history.state.fb) history.replaceState({ fb: 1, s: d.s }, '');
+      } catch (x) {}
+      return;
+    }
+    if (d.appHello) return;
+  });
   addEventListener('message', e => {
     if (e.data && e.data.appReload) {
       // Update-Leiste der App: nur die App im Rahmen neu laden (Ladebild wieder zeigen), kein Neuladen der ganzen Seite
