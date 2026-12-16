@@ -25,6 +25,9 @@
   #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 24px; background: inherit; transition: opacity .3s; z-index: 5; }
   #splash.weg { opacity: 0; pointer-events: none; }
+  /* Sicherung ohne JavaScript: Das Ladebild blendet sich nach 6 s von selbst aus (läuft auf dem Compositor, auch wenn die Seite bis zur ersten Berührung nicht neu gezeichnet wird) und fängt keine Berührungen ab */
+  #splash { pointer-events: none; animation: splashweg .4s ease 6s forwards; }
+  @keyframes splashweg { to { opacity: 0; } }
   .logo { width: 84px; height: 84px; border-radius: 22px; animation: atmen 1.4s ease-in-out infinite; }
   .ring { width: 26px; height: 26px; border-radius: 50%; border: 3px solid rgba(46,73,209,.25); border-top-color: #2E49D1; animation: drehen .8s linear infinite; }
   @keyframes atmen { 50% { transform: scale(1.07); } }
@@ -50,31 +53,10 @@
   let ladeZeit = 0;
   const pruefen = () => { if (ok || (ladeZeit && Date.now() - ladeZeit > 1500)) fertig(); };
   // Die App meldet sich selbst, sobald ihr Skript läuft (und sagt dabei ihr Design)
-  // ---- Verlauf im obersten Fenster (v4.98): Die App meldet ihre Seitenwechsel, die Hülle legt die Einträge an (so kann Chrome beim
-  // Zurück-Wischen ein Bild der vorherigen Ansicht zeigen), bei Zurück/Vor sagt sie der App, welche Ansicht gemeint ist.
-  const sagen = (w, m, tiefe) => { try { w.postMessage(m, '*'); if (tiefe < 4) for (let i = 0; i < w.length; i++) sagen(w.frames[i], m, tiefe + 1); } catch (x) {} };
-  const anApp = m => sagen(document.getElementById('app').contentWindow, m, 0);
-  try { history.replaceState({ fbRoot: 1 }, ''); } catch (x) {}
-  addEventListener('popstate', e => {
-    const st = e.state;
-    if (st && st.fb) anApp({ fbRestore: st.s }); else anApp({ fbRoot: 1 });
-  });
-  addEventListener('message', e => {
-    const d = e.data || {};
-    if (d.appHello || d.appTheme) anApp({ fbShell: 1 });
-    if (d.fbNav) {
-      try {
-        if (d.fbNav === 'push') history.pushState({ fb: 1, s: d.s }, '');
-        else if (history.state && history.state.fb) history.replaceState({ fb: 1, s: d.s }, '');
-      } catch (x) {}
-      return;
-    }
-    if (d.appHello) return;
-  });
   addEventListener('message', e => {
     if (e.data && e.data.appReload) {
       // Update-Leiste der App: nur die App im Rahmen neu laden (Ladebild wieder zeigen), kein Neuladen der ganzen Seite
-      ok = false; ladeZeit = 0; nochmal = 0; t0w = Date.now(); sp.style.display = ''; sp.classList.remove('weg');
+      ok = false; ladeZeit = 0; nochmal = 0; t0w = Date.now(); sp.style.display = ''; sp.classList.remove('weg'); sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = '';
       const af = document.getElementById('app'); af.src = af.src; return;
     }
     const t = e.data && e.data.appTheme; if (!t) return;
