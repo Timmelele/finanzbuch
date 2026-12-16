@@ -18,7 +18,7 @@
   try { var t0 = localStorage.getItem('fb_huelle_theme'); if (t0 === 'light' || t0 === 'dark') document.documentElement.dataset.theme = t0; } catch (e) {}
 </script>
 <style>
-  html, body { margin: 0; height: 100%; background: #F2F3EF; }
+  html, body { margin: 0; height: 100%; background: #F2F3EF; overscroll-behavior: contain; }
   @media (prefers-color-scheme: dark) { html, body { background: #0F1216; } }
   html[data-theme=light], html[data-theme=light] body { background: #F2F3EF; }
   html[data-theme=dark], html[data-theme=dark] body { background: #0F1216; }
