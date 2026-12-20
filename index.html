@@ -40,7 +40,7 @@
 </style>
 </head>
 <body>
-<iframe id="app" src="https://script.google.com/macros/s/AKfycbwZecPCkowjMmuPanJqE5lPWwZURdE3D2gyTV2LSNOB5fM5SG_NADPcy1WLZgstaic7/exec"
+<iframe id="app" src="app.html"
   allow="clipboard-write" title="Finanzbuch"></iframe>
 <div id="splash" role="status" aria-label="Finanzbuch lädt"><img class="logo" src="icon-192.png" alt=""><div class="ring"></div></div>
 <div id="hint">Lädt nicht? <a href="https://script.google.com/macros/s/AKfycbwZecPCkowjMmuPanJqE5lPWwZURdE3D2gyTV2LSNOB5fM5SG_NADPcy1WLZgstaic7/exec" target="_blank">Einmal direkt öffnen und anmelden</a></div>
@@ -52,6 +52,16 @@
   const fertig = () => { sp.classList.add('weg'); sp.style.display = 'none'; document.getElementById('hint').style.display = 'none'; };
   let ladeZeit = 0;
   const pruefen = () => { if (ok || (ladeZeit && Date.now() - ladeZeit > 1500)) fertig(); };
+  // Geteilte Datei (Android „Teilen“): der Service Worker legt sie ab, sobald die App bereit ist, geht sie dorthin
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  async function teilenSenden(ziel) {
+    try {
+      const c = await caches.open('fb-share'), k = new URL('pending-share', location.href).href, r = await c.match(k);
+      if (!r) return; const buf = await r.arrayBuffer(), name = decodeURIComponent(r.headers.get('x-name') || 'teilen.csv');
+      await c.delete(k); ziel.postMessage({ fbShare: { name, buf } }, '*');
+    } catch (x) {}
+  }
+  addEventListener('message', e => { if (e.data && e.data.appBereit) teilenSenden(e.source); });
   // Die App meldet sich selbst, sobald ihr Skript läuft (und sagt dabei ihr Design)
   addEventListener('message', e => {
     if (e.data && e.data.appReload) {
