@@ -49,7 +49,13 @@
   let ok = false;
   const sp = document.getElementById('splash');
   // Ladebild sofort und ohne Animation entfernen (Animationen laufen nicht, solange der Bildschirm nicht neu gezeichnet wird)
-  const fertig = () => { sp.classList.add('weg'); sp.style.display = 'none'; document.getElementById('hint').style.display = 'none'; };
+  // Zeichnet das Handy nach dem Entfernen nicht neu, stößt ein kurzer Ebenenwechsel am Rahmen ein neues Bild an (Vermutung, Ursache nicht belegt)
+  const anstossen = () => [0, 300, 1500].forEach(ms => setTimeout(() => { const f = document.getElementById('app'); f.style.transform = 'translateZ(0)'; setTimeout(() => { f.style.transform = ''; }, 100); }, ms));
+  // Startdauer für das Fehlerprotokoll der App (nicht, wenn die Seite zwischendurch im Hintergrund war)
+  let startAb = 0, verdeckt = document.hidden;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) verdeckt = true; });
+  addEventListener('message', e => { if (e.data && e.data.appBereit && !verdeckt) e.source.postMessage({ fbStartMs: Math.round(performance.now() - startAb) }, '*'); });
+  const fertig = () => { if (sp.style.display !== 'none') anstossen(); sp.classList.add('weg'); sp.style.display = 'none'; document.getElementById('hint').style.display = 'none'; };
   let ladeZeit = 0;
   const pruefen = () => { if (ok || (ladeZeit && Date.now() - ladeZeit > 1500)) fertig(); };
   // Geteilte Datei (Android „Teilen“): der Service Worker legt sie ab, sobald die App bereit ist, geht sie dorthin
@@ -66,7 +72,7 @@
   addEventListener('message', e => {
     if (e.data && e.data.appReload) {
       // Update-Leiste der App: nur die App im Rahmen neu laden (Ladebild wieder zeigen), kein Neuladen der ganzen Seite
-      ok = false; ladeZeit = 0; nochmal = 0; t0w = Date.now(); sp.style.display = ''; sp.classList.remove('weg'); sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = '';
+      ok = false; startAb = performance.now(); verdeckt = false; ladeZeit = 0; nochmal = 0; t0w = Date.now(); sp.style.display = ''; sp.classList.remove('weg'); sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = '';
       const af = document.getElementById('app'); af.src = af.src; return;
     }
     const t = e.data && e.data.appTheme; if (!t) return;
